@@ -464,10 +464,10 @@ main,footer{position:relative;z-index:1}
 .seg button{padding:.8rem 1.05rem;font:500 .64rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .3s,color .3s}
 .seg button:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.step{display:inline-flex;align-items:stretch;box-shadow:inset 0 0 0 1px var(--line)}
-.step button{width:2.8rem;font:400 1.4rem/1 var(--f-mono);transition:background .3s,color .3s}
-.step button:hover{background:var(--accent);color:var(--accent-ink)}
-.step output{min-width:3.6rem;display:grid;place-items:center;font:700 1.3rem/1 var(--f-display);letter-spacing:-.04em;border-inline:1px solid var(--line)}
+.qty{display:inline-flex;align-items:stretch;height:2.8rem;box-shadow:inset 0 0 0 1px var(--line)}
+.qty button{width:2.8rem;font:400 1.4rem/1 var(--f-mono);transition:background .3s,color .3s}
+.qty button:hover{background:var(--accent);color:var(--accent-ink)}
+.qty output{min-width:3.6rem;display:grid;place-items:center;font:700 1.3rem/1 var(--f-display);letter-spacing:-.04em;border-inline:1px solid var(--line)}
 
 /* ---------- calculator ---------- */
 .calc{margin-top:clamp(40px,6vw,88px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0;box-shadow:inset 0 0 0 1px var(--line)}
@@ -675,21 +675,19 @@ fieldset.fld{border:0;margin:0;padding:0;min-width:0}
 }
 .calc__l,.calc__r{min-width:0}
 .calc__sum li b{min-width:0;overflow-wrap:anywhere}
-.cq .step{justify-self:start;width:max-content;display:inline-flex;flex-direction:row}
-.cq .step button{height:2.8rem}
+.cq .qty{justify-self:start;width:max-content}
 .calc__disc b{font:500 inherit;color:var(--inv-ink)}
 .acc__page>.msg{grid-column:1/-1}
 .acc__auth{align-content:center}
 .calc__sum li{align-items:baseline}
-.cq .step{align-self:start;height:2.8rem}
 .msg-slot:empty{display:none}
 
 .or{display:flex;align-items:center;gap:.8rem;font:500 .6rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--term-muted)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--term-line)}
 .acc .btn--g{background:#fff;color:#14101f;gap:.8rem;justify-content:center;width:100%}
 .acc .btn--g:hover{background:var(--accent-soft);color:#14101f}
-.acc .btn .gl{position:static;display:grid;flex:none;grid-template-columns:repeat(2,.5rem);grid-template-rows:repeat(2,.5rem);gap:1px}
-.gl b:nth-child(1){background:#ea4335}.gl b:nth-child(2){background:#4285f4}.gl b:nth-child(3){background:#fbbc05}.gl b:nth-child(4){background:#34a853}
+.gmark{display:grid;flex:none;width:1.05rem;height:1.05rem;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px}
+.gmark b:nth-child(1){background:#ea4335}.gmark b:nth-child(2){background:#4285f4}.gmark b:nth-child(3){background:#fbbc05}.gmark b:nth-child(4){background:#34a853}
 
 </style>
 </head>
@@ -2427,7 +2425,7 @@ function authForm(reg) {
       try { await Backend.api.google(); AS.tab = AS.draft ? 'new' : 'home'; setMsg(); toast('Вы вошли через Google'); }
       catch (er) { setMsg('err', errRu(er)); }
       AS.busy = false; renderAcc(true);
-    } }, h('span', { class: 'gl' }, h('b'), h('b'), h('b'), h('b')), reg ? 'регистрация через Google' : 'войти через Google')); 
+    } }, h('span', { class: 'gmark' }, h('b'), h('b'), h('b'), h('b')), reg ? 'регистрация через Google' : 'войти через Google')); 
 }
 function pageAuth(page) {
   const reg = AS.tab === 'register';
@@ -2529,7 +2527,7 @@ function pageNew(page) {
   const kinds = h('div', { class: 'kinds' }, Object.keys(KIND).map(k => h('button', { type: 'button', class: 'kcard' + (NF.kind === k ? ' on' : ''), onclick: () => { if (NF.kind !== k) { NF.kind = k; NF.platform = []; NF.side = ''; renderAcc(true); } } }, h('b', null, KIND[k]), h('small', null, KDESC[k]))));
   /* stepper */
   let qOut = null;
-  const stepper = NF.kind === 'mod' ? (() => { qOut = h('output', null, NF.qty); return h('div', { class: 'fld' }, h('label', null, 'сколько проектов'), h('div', { class: 'step' },
+  const stepper = NF.kind === 'mod' ? (() => { qOut = h('output', null, NF.qty); return h('div', { class: 'fld' }, h('label', null, 'сколько проектов'), h('div', { class: 'qty' },
     h('button', { type: 'button', 'aria-label': 'Меньше', onclick: () => { NF.qty = Math.max(1, NF.qty - 1); qOut.textContent = NF.qty; upd(); } }, '−'), qOut,
     h('button', { type: 'button', 'aria-label': 'Больше', onclick: () => { NF.qty = Math.min(50, NF.qty + 1); qOut.textContent = NF.qty; upd(); } }, '+')), h('small', { class: 'fld__h' }, 'Один проект 150 ₽, пакет из 10 за 450 ₽.')); })() : null;
 
@@ -2688,7 +2686,7 @@ function pageUsers(page) {
     const typ = h('div', { class: 'cq' }, h('span', { class: 'calc__lab' }, 'что нужно'), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Что нужно' }, [['mod', 'мод / плагин'], ['app', 'программа / ПО / бот']].map(([v, l]) => h('button', { type: 'button', role: 'radio', class: C.type === v ? 'on' : '', 'aria-checked': C.type === v, onclick: () => { if (C.type !== v) { C.type = v; C.a = {}; C.qty = 1; buildQs(); paint(); } } }, l))));
     qs.append(typ);
     QS[C.type].forEach(q => {
-      if (q.step) { qs.append(h('div', { class: 'cq' }, h('span', { class: 'calc__lab' }, q.q), h('div', { class: 'step' }, h('button', { type: 'button', 'aria-label': 'Меньше', onclick: () => { C.qty = Math.max(1, C.qty - 1); $('#qVal').textContent = C.qty; paint(); } }, '−'), h('output', { id: 'qVal', 'aria-live': 'polite' }, C.qty), h('button', { type: 'button', 'aria-label': 'Больше', onclick: () => { C.qty = Math.min(50, C.qty + 1); $('#qVal').textContent = C.qty; paint(); } }, '+')))); return; }
+      if (q.step) { qs.append(h('div', { class: 'cq' }, h('span', { class: 'calc__lab' }, q.q), h('div', { class: 'qty' }, h('button', { type: 'button', 'aria-label': 'Меньше', onclick: () => { C.qty = Math.max(1, C.qty - 1); $('#qVal').textContent = C.qty; paint(); } }, '−'), h('output', { id: 'qVal', 'aria-live': 'polite' }, C.qty), h('button', { type: 'button', 'aria-label': 'Больше', onclick: () => { C.qty = Math.min(50, C.qty + 1); $('#qVal').textContent = C.qty; paint(); } }, '+')))); return; }
       const on = o => q.multi ? (C.a[q.id] || []).includes(o) : C.a[q.id] === o;
       qs.append(h('div', { class: 'cq' }, h('span', { class: 'calc__lab' }, q.q), h('div', { class: 'chips' }, q.o.map(o => h('button', { type: 'button', class: 'chip' + (on(o) ? ' on' : ''), onclick: e => {
         if (q.multi) { const cur = C.a[q.id] || []; C.a[q.id] = cur.includes(o) ? cur.filter(x => x !== o) : cur.concat(o); e.currentTarget.classList.toggle('on'); }
