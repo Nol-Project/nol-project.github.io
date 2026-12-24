@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://nol-ptoject.github.io/sitemap.xml
+Sitemap: https://nolproject.ru/sitemap.xml
