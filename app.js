@@ -25,7 +25,8 @@ function draw(){
  }else{
   const base=Q[0][1][a[0]][1],sum=base*(1+a.slice(1).reduce((s,k,j)=>s+Q[j+1][1][k][1],0));
   const msg='Здравствуйте! Хочу заказать проект.\n'+Q.map((q,j)=>q[0]+' '+q[1][a[j]][0]).join('\n')+'\nОценка на сайте: от '+money(sum);
-  box.innerHTML=`<p>Ориентировочная стоимость</p><p class="price" id="sum">от ${money(sum)}</p><p>Точную цену назову после обсуждения задачи.</p><div class="acts"><a class="btn y" target="_blank" rel="noopener" href="https://t.me/Nol_project?text=${encodeURIComponent(msg)}">Отправить в Telegram</a><button type="button" class="btn" id="re">Заново</button></div>`;
+  box.innerHTML=`<p>Ориентировочная стоимость</p><p class="price" id="sum">от ${money(sum)}</p><p>Точную цену назову после обсуждения задачи.</p><div class="acts"><a class="btn y" target="_blank" rel="noopener" href="https://t.me/Nol_project?text=${encodeURIComponent(msg)}">Отправить в Telegram</a><button type="button" class="btn" id="ord">Оформить в кабинете</button><button type="button" class="btn" id="re">Заново</button></div>`;
+  $('#ord').onclick=()=>window.nolOrder&&window.nolOrder({kind:Q[0][1][a[0]][0],task:msg.split('\n').slice(1).join('\n'),est:'от '+money(sum)});
   $('#re').onclick=()=>{i=0;a=[];draw()};
  }
  if($('#bk'))$('#bk').onclick=()=>{i--;draw()};

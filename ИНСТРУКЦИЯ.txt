@@ -1,0 +1,22 @@
+ЧТО СДЕЛАТЬ, ЧТОБЫ ЗАРАБОТАЛО (console.firebase.google.com, проект nol-project-9a63a)
+
+1. Authentication → Sign-in method: включены Email/Password и Google.
+
+2. Authentication → Users: проверьте, есть ли mr_nolinsk@nolproject.app.
+   Если нет — Add user с этой почтой и своим паролем. Сделайте это ДО публикации сайта,
+   иначе этот аккаунт может занять кто-то другой.
+   На сайте входите так: ник mr_nolinsk + пароль (не через Google).
+
+3. Authentication → Settings → Authorized domains: добавьте nolproject.ru и www.nolproject.ru.
+
+4. Firestore Database → Rules: сохраните копию старых правил, вставьте содержимое firestore.rules, нажмите Publish.
+
+5. Залейте все файлы сайта на хостинг (firestore.rules и этот файл заливать не нужно).
+
+6. Войдите как mr_nolinsk и один раз откройте «Пользователи»: ники со старого сайта
+   закрепятся за владельцами.
+
+ПО ЖЕЛАНИЮ
+- GitHub: Authentication → Sign-in method → GitHub (нужны Client ID и Secret из настроек
+  разработчика GitHub). Код уже готов.
+- Discord: Firebase сам его не поддерживает, нужен отдельный сервер или платное расширение входа (OpenID Connect).
