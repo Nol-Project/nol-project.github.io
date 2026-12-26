@@ -73,3 +73,11 @@ details li:before{content:"✓";position:absolute;left:0;top:4px;width:17px;heig
 .cmp td:nth-child(3){background:#ffc70a14}.yes{color:var(--p2);font-weight:700}
 @media(max-width:480px){.cmp{padding:12px}.cmp table{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;translate:none}}
+
+/* телефоны: ничего не должно вылезать вбок */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+.hero>*,.grid>*,.side>*{min-width:0}
+h1,h2,h3{overflow-wrap:anywhere}
+@media(max-width:860px){.hero,.grid,.side{grid-template-columns:minmax(0,1fr)}
+h1{font-size:min(1.75rem,6.2vw)}
+.art{overflow:hidden;width:100%}.blob{width:92%;right:4%}.dev{width:96%;left:2%}.e3{right:2%}.s1{left:2%}}

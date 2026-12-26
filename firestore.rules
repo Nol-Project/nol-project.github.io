@@ -5,10 +5,22 @@ service cloud.firestore {
     // Админ — только аккаунт, входящий по нику mr_nolinsk с паролем
     function admin() { return signed() && request.auth.token.email == 'mr_nolinsk@nolproject.app'; }
 
+    // Ник можно записать только свой: чужим представиться нельзя
+    function ownNick(n) {
+      let email = request.auth.token.get('email', '').lower();
+      let byNick = email.matches('.*@nolproject[.]app');
+      let byPassword = request.auth.token.firebase.sign_in_provider == 'password';
+      let reserved = /databases/$(database)/documents/nicks/$(n);
+      return (byNick && n == email.split('@')[0])
+        || (!byNick && byPassword && exists(reserved) && get(reserved).data.uid == request.auth.uid)
+        || (!byPassword && email != '' && n.lower() == 'g_' + email.split('@')[0])
+        || (!byPassword && email == '' && n.matches('g_.*'));
+    }
+
     match /users/{uid} {
       allow read: if admin() || (signed() && request.auth.uid == uid);
       allow create: if signed() && request.auth.uid == uid && profile()
-        && (request.resource.data.nick.lower() != 'mr_nolinsk' || admin());
+        && ownNick(request.resource.data.nick);
       allow update: if signed() && request.auth.uid == uid && profile()
         && request.resource.data.nick == resource.data.nick;
       allow delete: if admin();
@@ -39,8 +51,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['name','contact','kind','task','title','platform','version','side','features','links','deadline','budget','extras','est','qty','images','discount','uid','nick','status','createdAt'])
         && d.status == 'new' && d.createdAt == request.time
-        && ((!signed() && d.uid == null) || (signed() && d.uid == request.auth.uid))
-        && (d.nick != 'mr_nolinsk' || admin())
+        && ((!signed() && d.uid == null && d.nick == null)
+          || (signed() && d.uid == request.auth.uid && ownNick(d.nick)))
         && d.kind is string && d.kind.size() <= 60
         && d.task is string && d.task.size() <= 4000
         && d.contact is string && d.contact.size() <= 120;
